@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>С Новым 2027 Годом, Батя!</title>
+  <style>
+    :root {
+      --bg-color: #050811;
+      --text-main: #d8e6ff;
+      --neon-gold: #ffd700;
+      --neon-cyan: #00f0ff;
+      --neon-green: #2dff6e;
+      --neon-red: #ff2a5f;
+      --neon-purple: #c84bff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: 'Courier New', Courier, 'Lucida Console', Monaco, monospace;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #fx-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      display: block;
+    }
+
+    #sound-btn {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 20;
+      background: rgba(10, 18, 36, 0.85);
+      color: var(--neon-cyan);
+      border: 1px solid var(--neon-cyan);
+      padding: 8px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: bold;
+      border-radius: 4px;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.25);
+      transition: all 0.2s ease;
+    }
+
+    #sound-btn:hover {
+      background: rgba(0, 240, 255, 0.15);
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
+    }
+
+    #sound-btn.active {
+      color: var(--neon-green);
+      border-color: var(--neon-green);
+      box-shadow: 0 0 12px rgba(45, 255, 110, 0.4);
+    }
+
+    .stage {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 46px 12px 28px;
+      pointer-events: none;
+    }
+
+    .header {
+      text-align: center;
+      max-width: 100%;
+    }
+
+    #title {
+      font-size: clamp(18px, 4.5vw, 32px);
+      font-weight: bold;
+      letter-spacing: 2px;
+      color: #ffffff;
+      text-shadow:
+        0 0 8px var(--neon-cyan),
+        0 0 18px var(--neon-cyan),
+        0 0 30px #0077ff;
+      min-height: 1.3em;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 10px;
+      background-color: var(--neon-cyan);
+      animation: blink 0.8s infinite;
+      margin-left: 4px;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .tree-wrapper {
+      pointer-events: auto;
+      cursor: pointer;
+      text-align: center;
+      padding: 6px 12px;
+      border-radius: 12px;
+      transition: transform 0.15s ease;
+    }
+
+    .tree-wrapper:active {
+      transform: scale(0.98);
+    }
+
+    #ascii-tree {
+      font-size: clamp(11px, 2.35vh, 19px);
+      line-height: 1.12;
+      font-weight: bold;
+      white-space: pre;
+      display: inline-block;
+      text-align: left;
+    }
+
+    .tree-hint {
+      margin-top: 6px;
+      font-size: 11px;
+      color: #6b82a8;
+      letter-spacing: 0.5px;
+    }
+
+    .t-star {
+      color: #fff799;
+      text-shadow: 0 0 8px #ffd700, 0 0 18px #ffaa00;
+    }
+    .t-needle {
+      color: #1f9d55;
+      text-shadow: 0 0 5px rgba(31, 157, 85, 0.45);
+    }
+    .t-trunk {
+      color: #a46b3e;
+      text-shadow: 0 0 4px rgba(164, 107, 62, 0.4);
+    }
+    .t-gift-box {
+      color: #4da6ff;
+      text-shadow: 0 0 6px rgba(77, 166, 255, 0.5);
+    }
+    .t-gift-ribbon {
+      color: #ff4d79;
+      text-shadow: 0 0 6px rgba(255, 77, 121, 0.7);
+    }
+
+    .bulb {
+      transition: color 0.35s ease, text-shadow 0.35s ease;
+    }
+
+    .message-box {
+      pointer-events: auto;
+      max-width: 580px;
+      width: 100%;
+      background: rgba(8, 14, 28, 0.82);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.7), inset 0 0 12px rgba(0, 240, 255, 0.08);
+      border-radius: 6px;
+      padding: 12px 16px;
+      text-align: center;
+      backdrop-filter: blur(2px);
+    }
+
+    .message-box p {
+      font-size: clamp(12px, 2.8vw, 15px);
+      line-height: 1.45;
+      color: #d6e4ff;
+    }
+
+    .message-box .highlight {
+      color: var(--neon-gold);
+      text-shadow: 0 0 8px rgba(255, 215, 0, 0.4);
+      font-weight: bold;
+    }
+
+    @media (max-height: 640px) {
+      .stage { padding: 38px 8px 18px; }
+      #ascii-tree { font-size: 10.5px; line-height: 1.05; }
+      .message-box { padding: 8px 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="fx-canvas"></canvas>
+
+  <button id="sound-btn" title="Включить/выключить 8-битную музыку и звуки">🔇 Звук: ВЫКЛ</button>
+
+  <div class="stage">
+    <div class="header">
+      <div id="title"><span id="title-text"></span><span class="cursor">&nbsp;</span></div>
+    </div>
+
+    <div class="tree-wrapper" id="tree-click-zone" title="Нажми, чтобы переключить режим гирлянды">
+      <pre id="ascii-tree"></pre>
+      <div class="tree-hint" id="mode-label">[ Режим гирлянды: Плавное сияние • нажми на ёлку ]</div>
+    </div>
+
+    <div class="message-box">
+      <p>
+        <span class="highlight">С Новым 2027 годом, Батя!</span><br/>
+        Спасибо за твою поддержку, мудрость и характер. Желаю железного здоровья, спокойствия, удачи во всех делах и побольше поводов для гордости и радости в новом году!
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const titleStr = "С НОВЫМ 2027 ГОДОМ, БАТЯ!";
+    const titleEl = document.getElementById("title-text");
+    let charIdx = 0;
+
+    function typeTitle() {
+      if (charIdx <= titleStr.length) {
+        titleEl.textContent = titleStr.slice(0, charIdx);
+        charIdx++;
+        setTimeout(typeTitle, 75);
+      }
+    }
+    setTimeout(typeTitle, 300);
+
+    const treeArt = [
+      "            ★            ",
+      "           /|\\           ",
+      "          /*|o\\          ",
+      "         /o*|*+\\         ",
+      "        /*@*|*o*\\        ",
+      "       /o*+*|*o*@\\       ",
+      "      /*@*o*|*+*o*\\      ",
+      "     /o*+*@*|*o*+*@\\     ",
+      "    /*o*@*+*|*o*@*+*\\    ",
+      "   /o*@*+*o*|*@*+*o*@\\   ",
+      "  /*+*o*@*+*|*o*@*+*o*\\  ",
+      " /o*@*+*o*@*|*+*o*@*+*o\\ ",
+      " ^^^^^^^^^^|||^^^^^^^^^^ ",
+      "    [===]  |||  [===]    ",
+      "    [ | ]  |||  [ | ]    "
+    ];
+
+    const neonPalette = [
+      { color: "#ff2a5f", shadow: "0 0 8px #ff2a5f, 0 0 16px #ff2a5f" },
+      { color: "#ffd700", shadow: "0 0 8px #ffd700, 0 0 16px #ffaa00" },
+      { color: "#00f0ff", shadow: "0 0 8px #00f0ff, 0 0 16px #0099ff" },
+      { color: "#d54bff", shadow: "0 0 8px #d54bff, 0 0 16px #9900ff" },
+      { color: "#2dff6e", shadow: "0 0 8px #2dff6e, 0 0 16px #00cc44" }
+    ];
+
+    const treeContainer = document.getElementById("ascii-tree");
+    const modeLabel = document.getElementById("mode-label");
+    const bulbs = [];
+
+    treeArt.forEach((line, rowIdx) => {
+      const lineDiv = document.createElement("div");
+      for (let colIdx = 0; colIdx < line.length; colIdx++) {
+        const ch = line[colIdx];
+        const span = document.createElement("span");
+        span.textContent = ch;
+
+        if (ch === "★") {
+          span.className = "t-star";
+        } else if (ch === "o" || ch === "@" || ch === "+") {
+          span.className = "bulb";
+          bulbs.push({
+            el: span,
+            row: rowIdx,
+            col: colIdx,
+            phase: Math.floor(Math.random() * neonPalette.length)
+          });
+        } else if (rowIdx >= 13 && (ch === "[" || ch === "]" || ch === "=")) {
+          span.className = "t-gift-box";
+        } else if (rowIdx >= 13 && ch === "|" && (colIdx === 6 || colIdx === 18)) {
+          span.className = "t-gift-ribbon";
+        } else if (ch === "|" && rowIdx >= 12) {
+          span.className = "t-trunk";
+        } else if (ch !== " ") {
+          span.className = "t-needle";
+        }
+
+        lineDiv.appendChild(span);
+      }
+      treeContainer.appendChild(lineDiv);
+    });
+
+    const modes = [
+      "Плавное сияние",
+      "Бегущие огни",
+      "Новогоднее диско"
+    ];
+    let currentMode = 0;
+    let tick = 0;
+
+    document.getElementById("tree-click-zone").addEventListener("click", (e) => {
+      e.stopPropagation();
+      currentMode = (currentMode + 1) % modes.length;
+      modeLabel.textContent = `[ Режим гирлянды: ${modes[currentMode]} • нажми на ёлку ]`;
+      playClickTone();
+    });
+
+    function updateGarland() {
+      tick++;
+      bulbs.forEach((b) => {
+        let colorIdx = 0;
+        let isDim = false;
+
+        if (currentMode === 0) {
+          colorIdx = Math.floor((tick * 0.25 + b.phase + b.row * 0.4) % neonPalette.length);
+        } else if (currentMode === 1) {
+          const wave = (tick + b.row + Math.floor(b.col / 2)) % (neonPalette.length + 2);
+          if (wave >= neonPalette.length) {
+            isDim = true;
+          } else {
+            colorIdx = wave;
+          }
+        } else {
+          colorIdx = Math.floor(Math.random() * neonPalette.length);
+          isDim = Math.random() < 0.25;
+        }
+
+        if (isDim) {
+          b.el.style.color = "#1f4d36";
+          b.el.style.textShadow = "none";
+        } else {
+          const c = neonPalette[colorIdx];
+          b.el.style.color = c.color;
+          b.el.style.textShadow = c.shadow;
+        }
+      });
+    }
+
+    setInterval(updateGarland, 220);
+    updateGarland();
+
+    let audioCtx = null;
+    let soundEnabled = false;
+    let melodyTimer = null;
+    let noteIndex = 0;
+
+    const soundBtn = document.getElementById("sound-btn");
+
+    const C4 = 261.63, D4 = 293.66, E4 = 329.63, F4 = 349.23, G4 = 392.00, A4 = 440.00, Bb4 = 466.16, C5 = 523.25;
+    const yolochkaMelody = [
+      [C4, 1], [A4, 1], [A4, 1], [G4, 1], [A4, 1], [F4, 1], [C4, 1], [C4, 1],
+      [C4, 1], [A4, 1], [A4, 1], [Bb4, 1], [G4, 1], [C5, 2.5], [0, 0.5],
+      [C5, 1], [D4, 1], [D4, 1], [Bb4, 1], [Bb4, 1], [A4, 1], [G4, 1], [F4, 1],
+      [C4, 1], [A4, 1], [A4, 1], [G4, 1], [A4, 1], [F4, 2.5], [0, 1]
+    ];
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playNote(freq, durationSec) {
+      if (!soundEnabled || !audioCtx || freq <= 0) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + durationSec * 0.92);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start();
+      osc.stop(audioCtx.currentTime + durationSec);
+    }
+
+    function playClickTone() {
+      if (!soundEnabled || !audioCtx) return;
+      playNote(660, 0.08);
+    }
+
+    function playFireworkSound() {
+      if (!soundEnabled || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const bufferSize = audioCtx.sampleRate * 0.45;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.12));
+      }
+
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(900, now);
+      filter.frequency.exponentialRampToValueAtTime(180, now + 0.45);
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      noise.start(now);
+    }
+
+    function scheduleNextNote() {
+      if (!soundEnabled) return;
+      const [freq, beats] = yolochkaMelody[noteIndex];
+      const stepMs = beats * 340;
+
+      playNote(freq, stepMs / 1000);
+
+      noteIndex = (noteIndex + 1) % yolochkaMelody.length;
+      melodyTimer = setTimeout(scheduleNextNote, stepMs);
+    }
+
+    soundBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      soundEnabled = !soundEnabled;
+      if (soundEnabled) {
+        initAudio();
+        soundBtn.textContent = "🔊 Звук: ВКЛ";
+        soundBtn.classList.add("active");
+        scheduleNextNote();
+      } else {
+        soundBtn.textContent = "🔇 Звук: ВЫКЛ";
+        soundBtn.classList.remove("active");
+        clearTimeout(melodyTimer);
+      }
+    });
+
+    const canvas = document.getElementById("fx-canvas");
+    const ctx = canvas.getContext("2d");
+
+    let width = 0;
+    let height = 0;
+    let snowGridCols = 0;
+    const cellW = 10;
+    let snowDrift = [];
+
+    const snowChars = ["*", ".", "·", "❄", "+"];
+    const fwChars = ["*", "•", "✦", "°", "."];
+    const fwColors = ["#ff2a5f", "#ffd700", "#00f0ff", "#d54bff", "#2dff6e", "#ff8c00"];
+
+    let snowflakes = [];
+    let rockets = [];
+    let sparks = [];
+
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      snowGridCols = Math.ceil(width / cellW);
+      snowDrift = new Array(snowGridCols).fill(0);
+
+      const targetSnowCount = Math.min(130, Math.floor((width * height) / 8500));
+      snowflakes = [];
+      for (let i = 0; i < targetSnowCount; i++) {
+        snowflakes.push(createSnowflake(true));
+      }
+    }
+
+    function createSnowflake(randomY = false) {
+      return {
+        x: Math.random() * width,
+        y: randomY ? Math.random() * height : -15,
+        vy: 0.6 + Math.random() * 1.1,
+        swayAmp: 0.4 + Math.random() * 0.8,
+        swayFreq: 0.015 + Math.random() * 0.02,
+        phase: Math.random() * Math.PI * 2,
+        char: snowChars[Math.floor(Math.random() * snowChars.length)],
+        size: 11 + Math.floor(Math.random() * 5),
+        alpha: 0.45 + Math.random() * 0.5
+      };
+    }
+
+    function launchFirework(targetX, targetY) {
+      const startX = targetX + (Math.random() - 0.5) * 80;
+      const color = fwColors[Math.floor(Math.random() * fwColors.length)];
+      rockets.push({
+        x: startX,
+        y: height,
+        tx: targetX,
+        ty: targetY,
+        vy: -7 - Math.random() * 3,
+        color: color,
+        trail: []
+      });
+    }
+
+    function explodeFirework(x, y, baseColor) {
+      playFireworkSound();
+      const count = 34 + Math.floor(Math.random() * 20);
+      const secondColor = fwColors[Math.floor(Math.random() * fwColors.length)];
+
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
+        const speed = 1.5 + Math.random() * 4.2;
+        sparks.push({
+          x: x,
+          y: y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: 0.014 + Math.random() * 0.012,
+          color: Math.random() > 0.3 ? baseColor : secondColor,
+          char: fwChars[Math.floor(Math.random() * fwChars.length)],
+          history: []
+        });
+      }
+    }
+
+    window.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("#sound-btn") || e.target.closest("#tree-click-zone")) return;
+      const ty = Math.min(e.clientY, height * 0.72);
+      launchFirework(e.clientX, ty);
+    });
+
+    setInterval(() => {
+      if (document.hidden) return;
+      const tx = width * (0.15 + Math.random() * 0.7);
+      const ty = height * (0.12 + Math.random() * 0.35);
+      launchFirework(tx, ty);
+    }, 2800);
+
+    function renderLoop() {
+      ctx.fillStyle = "rgba(5, 8, 17, 0.38)";
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      ctx.font = "bold 12px 'Courier New', monospace";
+      ctx.fillStyle = "rgba(210, 230, 255, 0.78)";
+      const maxDriftLayers = 4;
+
+      for (let c = 0; c < snowGridCols; c++) {
+        const layers = snowDrift[c];
+        for (let l = 0; l < layers; l++) {
+          const ch = l === layers - 1 ? "~" : "#";
+          ctx.fillText(ch, c * cellW + cellW / 2, height - 7 - l * 10);
+        }
+      }
+
+      for (let i = 0; i < snowflakes.length; i++) {
+        const s = snowflakes[i];
+        s.phase += s.swayFreq;
+        s.x += Math.sin(s.phase) * s.swayAmp;
+        s.y += s.vy;
+
+        const col = Math.max(0, Math.min(snowGridCols - 1, Math.floor(s.x / cellW)));
+        const floorY = height - 8 - snowDrift[col] * 10;
+
+        if (s.y >= floorY) {
+          if (snowDrift[col] < maxDriftLayers && Math.random() < 0.25) {
+            snowDrift[col]++;
+            if (col > 0 && snowDrift[col] - snowDrift[col - 1] > 1) snowDrift[col - 1]++;
+            if (col < snowGridCols - 1 && snowDrift[col] - snowDrift[col + 1] > 1) snowDrift[col + 1]++;
+          }
+          snowflakes[i] = createSnowflake(false);
+          continue;
+        }
+
+        ctx.font = `${s.size}px 'Courier New', monospace`;
+        ctx.fillStyle = `rgba(216, 232, 255, ${s.alpha})`;
+        ctx.fillText(s.char, s.x, s.y);
+      }
+
+      ctx.font = "bold 14px 'Courier New', monospace";
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        r.trail.push({ x: r.x, y: r.y });
+        if (r.trail.length > 5) r.trail.shift();
+
+        const dx = r.tx - r.x;
+        r.x += dx * 0.06;
+        r.y += r.vy;
+
+        r.trail.forEach((pt, idx) => {
+          ctx.fillStyle = r.color;
+          ctx.globalAlpha = (idx + 1) / r.trail.length * 0.6;
+          ctx.fillText(".", pt.x, pt.y);
+        });
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText("|", r.x, r.y);
+
+        if (r.y <= r.ty) {
+          explodeFirework(r.x, r.y, r.color);
+          rockets.splice(i, 1);
+        }
+      }
+
+      ctx.font = "bold 14px 'Courier New', monospace";
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const sp = sparks[i];
+        sp.history.push({ x: sp.x, y: sp.y });
+        if (sp.history.length > 4) sp.history.shift();
+
+        sp.vx *= 0.96;
+        sp.vy = sp.vy * 0.96 + 0.045;
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.alpha -= sp.decay;
+
+        if (sp.alpha <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+
+        sp.history.forEach((pt, idx) => {
+          ctx.fillStyle = sp.color;
+          ctx.globalAlpha = sp.alpha * ((idx + 1) / sp.history.length) * 0.45;
+          ctx.fillText("·", pt.x, pt.y);
+        });
+
+        ctx.globalAlpha = sp.alpha;
+        ctx.fillStyle = sp.color;
+        ctx.fillText(sp.char, sp.x, sp.y);
+      }
+      ctx.globalAlpha = 1;
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    setTimeout(() => launchFirework(width * 0.25, height * 0.25), 600);
+    setTimeout(() => launchFirework(width * 0.75, height * 0.22), 1100);
+    renderLoop();
+  </script>
+</body>
+</html>
